@@ -1,0 +1,1 @@
+export { loadKindSchema } from "../model";
