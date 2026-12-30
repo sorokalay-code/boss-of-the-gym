@@ -48,30 +48,36 @@ const exerciseSessionSchema = z.object({
     .nullable(),
 });
 
-export const workoutSchema = z
-  .object({
-    id: z.uuid(),
-    revision: z.int().min(1),
-    status: z.enum(["active", "completed", "cancelled"]),
-    program: z
-      .object({
-        id: z.uuid(),
-        name: z.string().min(1).max(100),
-        revision: z.int().min(1),
-        dayId: z.uuid(),
-        dayName: z.string().min(1).max(100),
-        expectedDayId: z.uuid(),
-        dayOrder: z.array(z.uuid()).min(1).max(60),
-      })
-      .nullable(),
-    startedAt: z.iso.datetime(),
-    endedAt: z.iso.datetime().nullable(),
-    restUntil: z.iso.datetime().nullable(),
-    exercises: z.array(exerciseSessionSchema).max(50),
-  })
-  .refine(
-    (session) => (session.status === "active") === (session.endedAt === null),
-  );
+const workoutFields = z.object({
+  id: z.uuid(),
+  revision: z.int().min(1),
+  status: z.enum(["active", "completed", "cancelled"]),
+  program: z
+    .object({
+      id: z.uuid(),
+      name: z.string().min(1).max(100),
+      revision: z.int().min(1),
+      dayId: z.uuid(),
+      dayName: z.string().min(1).max(100),
+      expectedDayId: z.uuid(),
+      dayOrder: z.array(z.uuid()).min(1).max(60),
+    })
+    .nullable(),
+  startedAt: z.iso.datetime(),
+  endedAt: z.iso.datetime().nullable(),
+  restUntil: z.iso.datetime().nullable(),
+  exercises: z.array(exerciseSessionSchema).max(50),
+});
+
+function hasConsistentEnd(session: z.infer<typeof workoutFields>) {
+  return (session.status === "active") === (session.endedAt === null);
+}
+
+export const bodyWeightSchema = weightSchema.min(1);
+export const workoutV1Schema = workoutFields.refine(hasConsistentEnd);
+export const workoutSchema = workoutFields
+  .extend({ bodyWeightGrams: bodyWeightSchema.nullable() })
+  .refine(hasConsistentEnd);
 
 export type Workout = z.infer<typeof workoutSchema>;
 export type ExerciseSession = z.infer<typeof exerciseSessionSchema>;

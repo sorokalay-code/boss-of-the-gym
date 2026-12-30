@@ -1,6 +1,11 @@
 import { recommend } from "@/entities/progression";
 import { defaultPlan } from "@/entities/training-program";
-import { newSet, resultSchema, workoutSchema } from "@/entities/workout";
+import {
+  bodyWeightSchema,
+  newSet,
+  resultSchema,
+  workoutSchema,
+} from "@/entities/workout";
 import type {
   ExerciseSession,
   SetDraft,
@@ -78,6 +83,21 @@ export function sessionCommands(storage: JournalStorage, clock: JournalClock) {
 
   return {
     ...lifecycleCommands(storage, clock),
+    setBodyWeight(id: string, revision: number, weightGrams: number | null) {
+      return change(
+        id,
+        revision,
+        (session) => {
+          const checked = bodyWeightSchema.nullable().safeParse(weightGrams);
+          if (!checked.success)
+            throw new JournalError(
+              "Введите корректную массу тела в килограммах.",
+            );
+          session.bodyWeightGrams = checked.data;
+        },
+        false,
+      );
+    },
     draft(id: string, exerciseId: string, setId: string, draft: SetDraft) {
       return storage.transaction(async (db) => {
         const session = await db.getWorkout(id);

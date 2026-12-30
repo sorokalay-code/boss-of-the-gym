@@ -12,7 +12,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useJournal } from "@/features/training-journal";
-import { formatDate } from "@/shared";
+import { formatDate, kgText } from "@/shared";
 
 export function HistoryPage() {
   const { data } = useJournal();
@@ -103,6 +103,11 @@ export function HistoryPage() {
                   {formatDate(item.startedAt)}
                   {item.program && ` · ${item.program.name}`}
                 </Text>
+                {item.bodyWeightGrams !== null && (
+                  <Text size="sm" c="dimmed">
+                    Масса тела · {kgText(item.bodyWeightGrams)} кг
+                  </Text>
+                )}
               </div>
               <Text size="sm">
                 Рабочих подходов:{" "}

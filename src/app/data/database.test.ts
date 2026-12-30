@@ -1,5 +1,7 @@
 import "fake-indexeddb/auto";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import Dexie from "dexie";
 import { afterEach, expect, it } from "vitest";
 import { customExercise } from "@/entities/exercise";
 import { defaultPlan } from "@/entities/training-program";
@@ -13,6 +15,7 @@ import { createDatabase } from "./database";
 
 const databases: ReturnType<typeof createDatabase>[] = [];
 const now = () => "2026-02-01T10:00:00.000Z";
+const backupV1Path = new URL("./fixtures/backup-v1.json", import.meta.url);
 
 function setup(name = randomUUID()) {
   const instance = createDatabase(name);
@@ -167,4 +170,57 @@ it("переносит UUID и факты целиком и откатывает
   await expect(
     readBackup(new File([JSON.stringify(invalid)], "backup.json")),
   ).rejects.toThrow("повторяющиеся");
+});
+
+it("восстанавливает опубликованный формат v1 с исходными UUID и историей", async () => {
+  const contents = await readFile(backupV1Path, "utf8");
+  const name = randomUUID();
+  const target = setup(name);
+  const backup = await readBackup(new File([contents], "backup-v1.json"));
+
+  await target.journal.restore(backup);
+  target.db.close();
+
+  const reopened = setup(name);
+  const { workouts, ...restored } = await reopened.read();
+  const legacyWorkouts = workouts.map(({ bodyWeightGrams, ...workout }) => {
+    expect(bodyWeightGrams).toBeNull();
+    return workout;
+  });
+
+  // Сравнение с исходным файлом выявляет потерю полей при валидации.
+  expect({
+    appId: "boss-of-the-gym",
+    formatVersion: 1,
+    schemaVersion: 1,
+    exportedAt: "2026-02-05T18:35:00.000Z",
+    data: { ...restored, workouts: legacyWorkouts },
+  }).toStrictEqual(JSON.parse(contents));
+});
+
+it("обновляет существующую IndexedDB v1 и оставляет массу старых тренировок пустой", async () => {
+  const contents = await readFile(backupV1Path, "utf8");
+  const { data } = await readBackup(new File([contents], "backup-v1.json"));
+  const name = randomUUID();
+  const legacy = new Dexie(name);
+  legacy.version(1).stores({
+    exercises: "id",
+    programs: "id",
+    workouts: "id, status, startedAt",
+    settings: "id",
+  });
+  try {
+    await legacy.table("workouts").bulkAdd(
+      data.workouts.map((workout) => {
+        const { bodyWeightGrams, ...record } = workout;
+        expect(bodyWeightGrams).toBeNull();
+        return record;
+      }),
+    );
+  } finally {
+    legacy.close();
+  }
+
+  const upgraded = setup(name);
+  expect((await upgraded.read()).workouts).toStrictEqual(data.workouts);
 });

@@ -24,6 +24,16 @@ export function createDatabase(name = "boss-of-the-gym") {
     workouts: "id, status, startedAt",
     settings: "id",
   });
+  db.version(2)
+    .stores({})
+    .upgrade((transaction) =>
+      transaction
+        .table<{ bodyWeightGrams?: number | null }>("workouts")
+        .toCollection()
+        .modify((workout) => {
+          workout.bodyWeightGrams ??= null;
+        }),
+    );
   db.on("populate", async () => {
     await db.exercises.bulkAdd(catalog);
     await db.settings.add(defaultSettings);

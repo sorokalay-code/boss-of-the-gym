@@ -15,6 +15,7 @@ import { defaultPlan } from "@/entities/training-program";
 import type { Workout } from "@/entities/workout";
 import { describeError, useJournal } from "@/features/training-journal";
 import { formatDate, useAction } from "@/shared";
+import { BodyWeight } from "./body-weight";
 import { ExerciseCard } from "./exercise-card";
 import { Rest } from "./rest";
 
@@ -127,6 +128,7 @@ function Details({ session }: { session: Workout }) {
         {formatDate(session.startedAt)}
         {session.program && ` · ${session.program.name}`}
       </Text>
+      <BodyWeight session={session} />
       {action.error && <Alert color="red">{action.error}</Alert>}
       {active && (
         <>

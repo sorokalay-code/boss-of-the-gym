@@ -1,0 +1,222 @@
+{
+  "appId": "boss-of-the-gym",
+  "formatVersion": 1,
+  "schemaVersion": 1,
+  "exportedAt": "2026-02-05T18:35:00.000Z",
+  "data": {
+    "exercises": [
+      {
+        "id": "a1000000-0000-4000-8000-000000000001",
+        "name": "Жим штанги лёжа",
+        "loadKind": "external",
+        "equipment": "Штанга",
+        "primaryMuscles": ["Грудь"],
+        "secondaryMuscles": ["Трицепс"],
+        "note": "",
+        "archived": false,
+        "builtin": false
+      },
+      {
+        "id": "a1000000-0000-4000-8000-000000000002",
+        "name": "Жим гантелей лёжа",
+        "loadKind": "dumbbell",
+        "equipment": "Гантели",
+        "primaryMuscles": ["Грудь"],
+        "secondaryMuscles": [],
+        "note": "",
+        "archived": false,
+        "builtin": false
+      }
+    ],
+    "programs": [
+      {
+        "id": "b1000000-0000-4000-8000-000000000001",
+        "name": "Верх тела",
+        "days": [
+          {
+            "id": "b2000000-0000-4000-8000-000000000001",
+            "name": "День жима",
+            "exercises": [
+              {
+                "id": "b3000000-0000-4000-8000-000000000001",
+                "exerciseId": "a1000000-0000-4000-8000-000000000001",
+                "alternatives": ["a1000000-0000-4000-8000-000000000002"],
+                "plan": {
+                  "workSets": 2,
+                  "warmupSets": 0,
+                  "minReps": 6,
+                  "maxReps": 8,
+                  "weightGrams": 62500,
+                  "restSeconds": 120,
+                  "progression": {
+                    "strategyId": "double",
+                    "strategyVersion": 1,
+                    "configVersion": 1,
+                    "incrementGrams": 2500
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "archived": false,
+        "revision": 2,
+        "nextDayId": "b2000000-0000-4000-8000-000000000001"
+      }
+    ],
+    "workouts": [
+      {
+        "id": "c1000000-0000-4000-8000-000000000002",
+        "revision": 3,
+        "status": "active",
+        "program": {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Верх тела",
+          "revision": 2,
+          "dayId": "b2000000-0000-4000-8000-000000000001",
+          "dayName": "День жима",
+          "expectedDayId": "b2000000-0000-4000-8000-000000000001",
+          "dayOrder": ["b2000000-0000-4000-8000-000000000001"]
+        },
+        "startedAt": "2026-02-05T18:30:00.000Z",
+        "endedAt": null,
+        "restUntil": "2026-02-05T18:36:00.000Z",
+        "exercises": [
+          {
+            "id": "c2000000-0000-4000-8000-000000000002",
+            "exerciseId": "a1000000-0000-4000-8000-000000000001",
+            "originalExerciseId": "a1000000-0000-4000-8000-000000000001",
+            "name": "Жим штанги лёжа",
+            "loadKind": "external",
+            "programExerciseId": "b3000000-0000-4000-8000-000000000001",
+            "plan": {
+              "workSets": 2,
+              "warmupSets": 0,
+              "minReps": 6,
+              "maxReps": 8,
+              "weightGrams": 62500,
+              "restSeconds": 120,
+              "progression": {
+                "strategyId": "double",
+                "strategyVersion": 1,
+                "configVersion": 1,
+                "incrementGrams": 2500
+              }
+            },
+            "alternatives": ["a1000000-0000-4000-8000-000000000002"],
+            "sets": [
+              {
+                "id": "c3000000-0000-4000-8000-000000000003",
+                "type": "work",
+                "status": "done",
+                "result": {
+                  "weightGrams": 62500,
+                  "reps": 7,
+                  "rir": null,
+                  "note": ""
+                },
+                "completedAt": "2026-02-05T18:34:00.000Z",
+                "draft": null
+              },
+              {
+                "id": "c3000000-0000-4000-8000-000000000004",
+                "type": "work",
+                "status": "pending",
+                "result": null,
+                "completedAt": null,
+                "draft": {
+                  "weight": "62,5",
+                  "reps": "7",
+                  "rir": "",
+                  "note": ""
+                }
+              }
+            ],
+            "skipped": false,
+            "accepted": null
+          }
+        ]
+      },
+      {
+        "id": "c1000000-0000-4000-8000-000000000001",
+        "revision": 5,
+        "status": "completed",
+        "program": {
+          "id": "b1000000-0000-4000-8000-000000000001",
+          "name": "Верх тела",
+          "revision": 1,
+          "dayId": "b2000000-0000-4000-8000-000000000001",
+          "dayName": "День жима",
+          "expectedDayId": "b2000000-0000-4000-8000-000000000001",
+          "dayOrder": ["b2000000-0000-4000-8000-000000000001"]
+        },
+        "startedAt": "2026-02-01T10:00:00.000Z",
+        "endedAt": "2026-02-01T10:10:00.000Z",
+        "restUntil": null,
+        "exercises": [
+          {
+            "id": "c2000000-0000-4000-8000-000000000001",
+            "exerciseId": "a1000000-0000-4000-8000-000000000001",
+            "originalExerciseId": "a1000000-0000-4000-8000-000000000001",
+            "name": "Жим штанги лёжа",
+            "loadKind": "external",
+            "programExerciseId": "b3000000-0000-4000-8000-000000000001",
+            "plan": {
+              "workSets": 2,
+              "warmupSets": 0,
+              "minReps": 6,
+              "maxReps": 8,
+              "weightGrams": 60000,
+              "restSeconds": 120,
+              "progression": {
+                "strategyId": "double",
+                "strategyVersion": 1,
+                "configVersion": 1,
+                "incrementGrams": 2500
+              }
+            },
+            "alternatives": ["a1000000-0000-4000-8000-000000000002"],
+            "sets": [
+              {
+                "id": "c3000000-0000-4000-8000-000000000001",
+                "type": "work",
+                "status": "done",
+                "result": {
+                  "weightGrams": 60000,
+                  "reps": 8,
+                  "rir": null,
+                  "note": ""
+                },
+                "completedAt": "2026-02-01T10:03:00.000Z",
+                "draft": null
+              },
+              {
+                "id": "c3000000-0000-4000-8000-000000000002",
+                "type": "work",
+                "status": "done",
+                "result": {
+                  "weightGrams": 60000,
+                  "reps": 8,
+                  "rir": 0,
+                  "note": "С контрольной паузой"
+                },
+                "completedAt": "2026-02-01T10:06:00.000Z",
+                "draft": null
+              }
+            ],
+            "skipped": false,
+            "accepted": {
+              "weightGrams": 62500,
+              "at": "2026-02-01T10:11:00.000Z"
+            }
+          }
+        ]
+      }
+    ],
+    "settings": {
+      "id": "profile",
+      "activeProgramId": "b1000000-0000-4000-8000-000000000001",
+      "theme": "dark"
+    }
+  }
+}

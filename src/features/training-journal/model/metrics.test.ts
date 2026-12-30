@@ -31,6 +31,7 @@ function workout(
     id,
     revision: 1,
     status,
+    bodyWeightGrams: null,
     program: null,
     restUntil: null,
     startedAt: `2026-02-${day}T10:00:00.000Z`,

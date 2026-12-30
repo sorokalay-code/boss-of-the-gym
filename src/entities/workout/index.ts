@@ -1,4 +1,10 @@
-export { newSet, resultSchema, workoutSchema } from "./model";
+export {
+  bodyWeightSchema,
+  newSet,
+  resultSchema,
+  workoutSchema,
+  workoutV1Schema,
+} from "./model";
 export type {
   ExerciseSession,
   SetDraft,

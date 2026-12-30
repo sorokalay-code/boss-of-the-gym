@@ -106,14 +106,24 @@ async function checkJournal() {
 
   await context.setOffline(true);
   await page.getByRole("button", { name: "Начать тренировку" }).click();
+  await page.getByRole("button", { name: "Указать массу тела" }).click();
+  await page.getByLabel("Масса тела, кг").fill("78,4");
+  await page.getByRole("button", { name: "Сохранить массу тела" }).click();
+  await page.getByText("Масса тела · 78,4 кг", { exact: true }).waitFor();
   await page.getByLabel("Повторы", { exact: true }).fill("8");
   await page.getByRole("button", { name: "Подтвердить подход" }).click();
   await page.getByText("Записан", { exact: true }).waitFor();
   await page.reload();
   await page.getByText("10,5 кг × 8 повт.").waitFor();
+  await page.getByText("Масса тела · 78,4 кг", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Завершить тренировку" }).click();
   await page.getByRole("button", { name: "Да, завершить" }).click();
   await page.getByText("Следующий вес · 13 кг").waitFor();
+  await page
+    .getByRole("link", { name: "Тренировки", exact: true })
+    .last()
+    .click();
+  await page.getByText("Масса тела · 78,4 кг", { exact: true }).waitFor();
   console.log("Подход сохранён без сети и восстановился после перезагрузки.");
 
   await page

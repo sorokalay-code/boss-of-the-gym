@@ -1,30 +1,41 @@
 import { z } from "zod";
 import { exerciseSchema } from "@/entities/exercise";
 import { programSchema } from "@/entities/training-program";
-import { workoutSchema } from "@/entities/workout";
+import { workoutSchema, workoutV1Schema } from "@/entities/workout";
 import { JournalError, settingsSchema } from "./contracts";
 import type { JournalData } from "./contracts";
 
-const format = z.object({
+const backupHeader = z.object({
   appId: z.literal("boss-of-the-gym"),
   formatVersion: z.literal(1),
-  schemaVersion: z.literal(1),
   exportedAt: z.iso.datetime(),
-  data: z.object({
-    exercises: z.array(exerciseSchema),
-    programs: z.array(programSchema),
-    workouts: z.array(workoutSchema),
-    settings: settingsSchema,
-  }),
 });
 
-export type Backup = z.infer<typeof format>;
+const backupData = z.object({
+  exercises: z.array(exerciseSchema),
+  programs: z.array(programSchema),
+  settings: settingsSchema,
+});
+
+const backupV1 = backupHeader.extend({
+  schemaVersion: z.literal(1),
+  data: backupData.extend({ workouts: z.array(workoutV1Schema) }),
+});
+
+const backupV2 = backupHeader.extend({
+  schemaVersion: z.literal(2),
+  data: backupData.extend({ workouts: z.array(workoutSchema) }),
+});
+
+const format = z.discriminatedUnion("schemaVersion", [backupV1, backupV2]);
+
+export type Backup = z.infer<typeof backupV2>;
 
 export function makeBackup(data: JournalData, exportedAt: string): Backup {
   return {
     appId: "boss-of-the-gym",
     formatVersion: 1,
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt,
     data,
   };
@@ -48,7 +59,21 @@ export async function readBackup(file: File): Promise<Backup> {
     throw new JournalError(
       "Формат резервной копии повреждён или не поддерживается.",
     );
-  const { exercises, programs, workouts, settings } = parsed.data.data;
+  const source = parsed.data;
+  const backup =
+    source.schemaVersion === 2
+      ? source
+      : makeBackup(
+          {
+            ...source.data,
+            workouts: source.data.workouts.map((workout) => ({
+              ...workout,
+              bodyWeightGrams: null,
+            })),
+          },
+          source.exportedAt,
+        );
+  const { exercises, programs, workouts, settings } = backup.data;
   const byExercise = new Map(
     exercises.map((exercise) => [exercise.id, exercise]),
   );
@@ -107,5 +132,5 @@ export async function readBackup(file: File): Promise<Backup> {
       "В копии обнаружены повторяющиеся записи или некорректные ссылки.",
     );
   }
-  return parsed.data;
+  return backup;
 }

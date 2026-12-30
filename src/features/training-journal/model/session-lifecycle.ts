@@ -46,6 +46,7 @@ export function lifecycleCommands(
           revision: 1,
           status: "active",
           program: null,
+          bodyWeightGrams: null,
           exercises: [],
           startedAt: clock.now(),
           endedAt: null,
