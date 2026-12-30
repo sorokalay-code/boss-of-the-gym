@@ -16,7 +16,7 @@
     "format:check": "prettier --check src e2e .github/workflows \"*.config.*\" index.html package.json tsconfig.json pnpm-workspace.yaml",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "node e2e/journal.mjs"
   },
   "dependencies": {
     "@mantine/charts": "8.3.18",
