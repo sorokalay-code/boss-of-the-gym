@@ -14,6 +14,7 @@ import {
   describeError,
   newExerciseRecord,
   useJournal,
+  useJournalData,
 } from "@/features/training-journal";
 import { kgText, useAction } from "@/shared";
 import { RecommendationView } from "./recommendation";
@@ -28,11 +29,12 @@ export function ExerciseCard({
   exercise: ExerciseSession;
   replace: () => void;
 }) {
-  const { journal, data } = useJournal();
+  const journal = useJournal();
+  const workouts = useJournalData((data) => data.workouts);
   const action = useAction(describeError);
   const active = session.status === "active";
 
-  const previous = data.workouts
+  const previous = workouts
     .find(
       (item) =>
         item.status === "completed" &&
@@ -48,12 +50,7 @@ export function ExerciseCard({
   const bodyweight = exercise.loadKind === "bodyweight";
   const record =
     session.status === "completed" && !exercise.skipped
-      ? newExerciseRecord(
-          data.workouts,
-          session,
-          exercise.exerciseId,
-          bodyweight,
-        )
+      ? newExerciseRecord(workouts, session, exercise.exerciseId, bodyweight)
       : null;
   return (
     <Paper p="md" withBorder radius="md" key={exercise.id}>

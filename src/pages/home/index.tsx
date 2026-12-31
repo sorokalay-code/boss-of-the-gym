@@ -10,17 +10,25 @@ import {
 } from "@mantine/core";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { describeError, useJournal } from "@/features/training-journal";
+import {
+  describeError,
+  useJournal,
+  useJournalData,
+} from "@/features/training-journal";
 import { useAction } from "@/shared";
 
 export function HomePage() {
-  const { journal, data } = useJournal();
+  const journal = useJournal();
   const navigate = useNavigate();
   const action = useAction(describeError);
   const [pickedDay, setPickedDay] = useState<string | null>(null);
-  const active = data.workouts.find((item) => item.status === "active");
-  const program = data.programs.find(
-    (item) => item.id === data.settings.activeProgramId && !item.archived,
+  const active = useJournalData((data) =>
+    data.workouts.find((item) => item.status === "active"),
+  );
+  const program = useJournalData((data) =>
+    data.programs.find(
+      (item) => item.id === data.settings.activeProgramId && !item.archived,
+    ),
   );
   const dayId = program?.days.some((day) => day.id === pickedDay)
     ? pickedDay

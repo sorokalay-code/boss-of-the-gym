@@ -11,17 +11,19 @@ import {
 } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useJournal } from "@/features/training-journal";
+import { useJournalData } from "@/features/training-journal";
 import { formatDate, kgText } from "@/shared";
 
 export function HistoryPage() {
-  const { data } = useJournal();
+  const workouts = useJournalData((data) => data.workouts);
+  const exercises = useJournalData((data) => data.exercises);
+  const programs = useJournalData((data) => data.programs);
   const [exercise, setExercise] = useState<string | null>(null);
   const [program, setProgram] = useState<string | null>(null);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const active = data.workouts.find((item) => item.status === "active");
-  const completed = data.workouts.filter(
+  const active = workouts.find((item) => item.status === "active");
+  const completed = workouts.filter(
     (item) =>
       item.status === "completed" &&
       (!exercise ||
@@ -51,7 +53,7 @@ export function HistoryPage() {
           clearable
           value={exercise}
           onChange={setExercise}
-          data={data.exercises.map((item) => ({
+          data={exercises.map((item) => ({
             value: item.id,
             label: item.name,
           }))}
@@ -61,7 +63,7 @@ export function HistoryPage() {
           clearable
           value={program}
           onChange={setProgram}
-          data={data.programs.map((item) => ({
+          data={programs.map((item) => ({
             value: item.id,
             label: item.name,
           }))}

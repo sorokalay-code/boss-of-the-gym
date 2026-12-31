@@ -13,15 +13,20 @@ import { useState } from "react";
 import { customExercise, loadLabels } from "@/entities/exercise";
 import type { Exercise } from "@/entities/exercise";
 import { ExerciseEditor } from "@/features/exercise-catalog";
-import { describeError, useJournal } from "@/features/training-journal";
+import {
+  describeError,
+  useJournal,
+  useJournalData,
+} from "@/features/training-journal";
 import { useAction } from "@/shared";
 
 export function ExercisesPage() {
-  const { data, journal } = useJournal();
+  const journal = useJournal();
+  const exercises = useJournalData((data) => data.exercises);
   const [search, setSearch] = useState("");
   const [editor, setEditor] = useState<Exercise>();
   const action = useAction(describeError);
-  const matches = data.exercises.filter((exercise) =>
+  const matches = exercises.filter((exercise) =>
     [exercise.name, exercise.equipment, ...exercise.primaryMuscles].some(
       (value) =>
         value

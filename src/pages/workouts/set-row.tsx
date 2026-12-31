@@ -36,7 +36,7 @@ export function SetRow({
   set: WorkoutSet;
   number: number;
 }) {
-  const { journal } = useJournal();
+  const journal = useJournal();
   const active = session.status === "active";
   const [editing, setEditing] = useState(false);
   const [draftError, setDraftError] = useState("");

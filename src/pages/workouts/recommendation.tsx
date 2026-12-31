@@ -23,7 +23,7 @@ export function RecommendationView({
   session: Workout;
   exercise: ExerciseSession;
 }) {
-  const { journal } = useJournal();
+  const journal = useJournal();
   const action = useAction(describeError);
   const advice = getRecommendation(session, exercise);
   return (

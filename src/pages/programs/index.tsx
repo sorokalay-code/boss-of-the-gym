@@ -13,13 +13,22 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { defaultPlan } from "@/entities/training-program";
 import type { TrainingProgram, WorkoutDay } from "@/entities/training-program";
-import { describeError, useJournal } from "@/features/training-journal";
+import {
+  describeError,
+  useJournal,
+  useJournalData,
+} from "@/features/training-journal";
 import { useAction } from "@/shared";
 import { ProgramEditor } from "./editor";
 import { presets } from "./presets";
 
 export function ProgramsPage() {
-  const { journal, data } = useJournal();
+  const journal = useJournal();
+  const exercises = useJournalData((data) => data.exercises);
+  const programs = useJournalData((data) => data.programs);
+  const activeProgramId = useJournalData(
+    (data) => data.settings.activeProgramId,
+  );
   const action = useAction(describeError);
   const [editor, setEditor] = useState<TrainingProgram>();
   const id = journal.program.id;
@@ -49,7 +58,7 @@ export function ProgramsPage() {
         id: id(),
         name: day.name,
         exercises: day.exercises.flatMap((exerciseId) => {
-          const exercise = data.exercises.find(
+          const exercise = exercises.find(
             (item) => item.id === exerciseId && !item.archived,
           );
           return exercise
@@ -92,20 +101,18 @@ export function ProgramsPage() {
           Каталог упражнений
         </Button>
       </Group>
-      {!data.programs.length && (
+      {!programs.length && (
         <Text c="dimmed">
           Создайте первый тренировочный день или начните с шаблона.
         </Text>
       )}
-      {data.programs.map((program) => (
+      {programs.map((program) => (
         <Paper withBorder p="lg" radius="md" key={program.id}>
           <Stack>
             <Group>
               <Title order={2}>{program.name}</Title>
               {program.archived && <Badge color="gray">В архиве</Badge>}
-              {data.settings.activeProgramId === program.id && (
-                <Badge>Активная</Badge>
-              )}
+              {activeProgramId === program.id && <Badge>Активная</Badge>}
             </Group>
             <Text size="sm">
               {program.days.map((day) => day.name).join(" → ")}
@@ -132,20 +139,19 @@ export function ProgramsPage() {
               >
                 Копировать
               </Button>
-              {!program.archived &&
-                data.settings.activeProgramId !== program.id && (
-                  <Button
-                    variant="light"
-                    disabled={action.busy}
-                    onClick={() =>
-                      void action.run(() =>
-                        journal.program.chooseProgram(program.id),
-                      )
-                    }
-                  >
-                    Сделать активной
-                  </Button>
-                )}
+              {!program.archived && activeProgramId !== program.id && (
+                <Button
+                  variant="light"
+                  disabled={action.busy}
+                  onClick={() =>
+                    void action.run(() =>
+                      journal.program.chooseProgram(program.id),
+                    )
+                  }
+                >
+                  Сделать активной
+                </Button>
+              )}
               <Button
                 variant="subtle"
                 disabled={action.busy}

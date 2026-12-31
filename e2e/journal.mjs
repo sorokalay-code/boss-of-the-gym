@@ -57,6 +57,11 @@ async function checkUpdate() {
   await other.goto(page.url());
   await other.getByText("В процессе", { exact: true }).waitFor();
 
+  await page.getByRole("button", { name: "Указать массу тела" }).click();
+  await page.getByLabel("Масса тела, кг").fill("79,1");
+  await page.getByRole("button", { name: "Сохранить массу тела" }).click();
+  await other.getByText("Масса тела · 79,1 кг", { exact: true }).waitFor();
+
   const workerFile = resolve(outDir, "sw.js");
   const initial = await readFile(workerFile);
   try {

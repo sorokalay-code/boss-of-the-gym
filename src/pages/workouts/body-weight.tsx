@@ -13,7 +13,7 @@ import { describeError, useJournal } from "@/features/training-journal";
 import { kgText, parseKg, useAction } from "@/shared";
 
 export function BodyWeight({ session }: { session: Workout }) {
-  const { journal } = useJournal();
+  const journal = useJournal();
   const action = useAction(describeError);
   const [draft, setDraft] = useState<string>();
   const savedWeight = session.bodyWeightGrams;

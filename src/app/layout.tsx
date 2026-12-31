@@ -14,7 +14,7 @@ import {
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
-import { useJournal } from "@/features/training-journal";
+import { useJournalData } from "@/features/training-journal";
 import classes from "./layout.module.css";
 
 const links = [
@@ -26,23 +26,22 @@ const links = [
 ] as const;
 
 export function Layout() {
-  const { data } = useJournal();
+  const activeId = useJournalData(
+    (data) => data.workouts.find((item) => item.status === "active")?.id,
+  );
+  const theme = useJournalData((data) => data.settings.theme);
   const { setColorScheme } = useMantineColorScheme();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const [online, setOnline] = useState(navigator.onLine);
   const [controlled, setControlled] = useState(
     Boolean(navigator.serviceWorker?.controller),
   );
-  const active = data.workouts.find((item) => item.status === "active");
   const {
     offlineReady: [ready],
     needRefresh: [update],
   } = useRegisterSW();
 
-  useEffect(
-    () => setColorScheme(data.settings.theme),
-    [data.settings.theme, setColorScheme],
-  );
+  useEffect(() => setColorScheme(theme), [theme, setColorScheme]);
   useEffect(() => {
     const network = () => setOnline(navigator.onLine);
     const controller = () =>
@@ -75,13 +74,13 @@ export function Layout() {
             Boss of the Gym
           </Anchor>
           <Group gap="xs" wrap="nowrap">
-            {active && (
+            {activeId && (
               <Button
                 renderRoot={(props) => (
                   <Link
                     {...props}
                     to="/workouts/$id"
-                    params={{ id: active.id }}
+                    params={{ id: activeId }}
                   />
                 )}
                 size="compact-sm"

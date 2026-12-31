@@ -5,7 +5,7 @@ import { describeError, useJournal } from "@/features/training-journal";
 import { useAction } from "@/shared";
 
 export function Rest({ session }: { session: Workout }) {
-  const { journal } = useJournal();
+  const journal = useJournal();
   const action = useAction(describeError);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {

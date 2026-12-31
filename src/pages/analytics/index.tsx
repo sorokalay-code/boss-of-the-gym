@@ -11,18 +11,19 @@ import {
   Title,
 } from "@mantine/core";
 import { useState } from "react";
-import { exerciseMetrics, useJournal } from "@/features/training-journal";
+import { exerciseMetrics, useJournalData } from "@/features/training-journal";
 import { formatDate } from "@/shared";
 
 const valueFormat = new Intl.NumberFormat("ru", { maximumFractionDigits: 3 });
 
 export function AnalyticsPage() {
-  const { data } = useJournal();
+  const workouts = useJournalData((data) => data.workouts);
+  const exercises = useJournalData((data) => data.exercises);
   const [id, setId] = useState<string | null>(null);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const available = new Set(
-    data.workouts
+    workouts
       .filter((session) => session.status === "completed")
       .flatMap((session) =>
         session.exercises
@@ -34,9 +35,7 @@ export function AnalyticsPage() {
           .map((exercise) => exercise.exerciseId),
       ),
   );
-  const choices = data.exercises.filter((exercise) =>
-    available.has(exercise.id),
-  );
+  const choices = exercises.filter((exercise) => available.has(exercise.id));
   const exercise = choices.find((item) => item.id === id) ?? choices[0];
   const bodyweight = exercise?.loadKind === "bodyweight";
   const metric = bodyweight
@@ -44,8 +43,7 @@ export function AnalyticsPage() {
     : "Максимальный рабочий вес";
   const unit = bodyweight ? "повт." : "кг";
   const result =
-    exercise &&
-    exerciseMetrics(data.workouts, exercise.id, from, to, bodyweight);
+    exercise && exerciseMetrics(workouts, exercise.id, from, to, bodyweight);
 
   return (
     <>

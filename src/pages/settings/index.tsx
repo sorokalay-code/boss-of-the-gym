@@ -17,12 +17,14 @@ import {
   makeBackup,
   readBackup,
   useJournal,
+  useJournalData,
 } from "@/features/training-journal";
 import type { Backup } from "@/features/training-journal";
 import { formatDate, useAction } from "@/shared";
 
 export function SettingsPage() {
-  const { journal, data } = useJournal();
+  const journal = useJournal();
+  const data = useJournalData((data) => data);
   const action = useAction(describeError);
   const [backup, setBackup] = useState<Backup>();
   const [file, setFile] = useState<File | null>(null);

@@ -13,15 +13,20 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { defaultPlan } from "@/entities/training-program";
 import type { Workout } from "@/entities/workout";
-import { describeError, useJournal } from "@/features/training-journal";
+import {
+  describeError,
+  useJournal,
+  useJournalData,
+} from "@/features/training-journal";
 import { formatDate, useAction } from "@/shared";
 import { BodyWeight } from "./body-weight";
 import { ExerciseCard } from "./exercise-card";
 import { Rest } from "./rest";
 
 export function SessionPage({ id }: { id: string }) {
-  const { data } = useJournal();
-  const session = data.workouts.find((item) => item.id === id);
+  const session = useJournalData((data) =>
+    data.workouts.find((item) => item.id === id),
+  );
   return session ? (
     <Details key={session.id} session={session} />
   ) : (
@@ -30,7 +35,8 @@ export function SessionPage({ id }: { id: string }) {
 }
 
 function Details({ session }: { session: Workout }) {
-  const { journal, data } = useJournal();
+  const journal = useJournal();
+  const exercises = useJournalData((data) => data.exercises);
   const action = useAction(describeError);
   const [focused, setFocused] = useState<string>();
   const [replaceId, setReplaceId] = useState<string>();
@@ -52,7 +58,7 @@ function Details({ session }: { session: Workout }) {
       !exercise.skipped &&
       exercise.sets.some((set) => set.status === "pending"),
   );
-  const eligible = data.exercises.filter((exercise) => !exercise.archived);
+  const eligible = exercises.filter((exercise) => !exercise.archived);
   const alternatives =
     session.exercises.find((exercise) => exercise.id === replaceId)
       ?.alternatives ?? [];

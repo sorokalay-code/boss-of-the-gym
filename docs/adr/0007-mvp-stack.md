@@ -8,7 +8,7 @@
 
 ## Решение
 
-React, строгий TypeScript, Vite, TanStack Router с hash-маршрутами, Mantine и Mantine Charts, IndexedDB через Dexie, Zod, Vitest, Playwright, vite-plugin-pwa/Workbox, ESLint и Prettier. Сохранённое состояние поступает из локальной базы, состояние форм хранится в React.
+React, строгий TypeScript, Vite, TanStack Router с hash-маршрутами, Mantine и Mantine Charts, IndexedDB через Dexie, Zod, Vitest, Playwright, vite-plugin-pwa/Workbox, ESLint и Prettier. Сохранённое состояние поступает из локальной базы, состояние форм хранится в React. Подписки интерфейса описаны в [ADR 0008](0008-zustand-journal.md).
 
 Разработка начинается с локального Git. Используются установленные Node.js 22.12.0 и pnpm 12.6.0. Точные версии пакетов фиксирует `pnpm-lock.yaml`. Целевые мобильные платформы — iOS 26 Safari и Android 14 Chrome.
 

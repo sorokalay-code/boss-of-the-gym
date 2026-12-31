@@ -15,7 +15,11 @@ import type { Exercise } from "@/entities/exercise";
 import { defaultPlan } from "@/entities/training-program";
 import type { TrainingProgram, WorkoutDay } from "@/entities/training-program";
 import { ExerciseEditor } from "@/features/exercise-catalog";
-import { describeError, useJournal } from "@/features/training-journal";
+import {
+  describeError,
+  useJournal,
+  useJournalData,
+} from "@/features/training-journal";
 import { useAction } from "@/shared";
 import { PlanFields } from "./plan-fields";
 
@@ -35,14 +39,15 @@ export function ProgramEditor({
   original: TrainingProgram;
   close: () => void;
 }) {
-  const { journal, data } = useJournal();
+  const journal = useJournal();
+  const exercises = useJournalData((data) => data.exercises);
   const [draft, setDraft] = useState(original);
   const [newExercise, setNewExercise] = useState<{
     dayId: string;
     exercise: Exercise;
   }>();
   const action = useAction(describeError);
-  const choices = data.exercises
+  const choices = exercises
     .filter((exercise) => !exercise.archived)
     .map((exercise) => ({ value: exercise.id, label: exercise.name }));
 
@@ -140,7 +145,7 @@ export function ProgramEditor({
               </Button>
             </Group>
             {day.exercises.map((slot, index) => {
-              const exercise = data.exercises.find(
+              const exercise = exercises.find(
                 (item) => item.id === slot.exerciseId,
               );
               if (!exercise) return null;
@@ -234,9 +239,7 @@ export function ProgramEditor({
                 data={choices}
                 value={null}
                 onChange={(id) => {
-                  const exercise = data.exercises.find(
-                    (item) => item.id === id,
-                  );
+                  const exercise = exercises.find((item) => item.id === id);
                   if (exercise) add(day.id, exercise);
                 }}
               />
